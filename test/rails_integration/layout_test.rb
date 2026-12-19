@@ -97,6 +97,49 @@ class RailsIntegration::LayoutTest < ActiveSupport::TestCase
     assert_match ':json', io.string
   end
 
+  # An ERB layout for JSON concatenates text, as it does for HTML: `yield` hands
+  # it the template's rendered JSON as a string. Only a .json.streamer layout
+  # shares the template's builder and needs json.yield!. See issue #50.
+  test "an erb layout can yield the template as a string" do
+    body = render_with_files(
+      { 'test.json.streamer' => 'json.object! { json.a 1 }',
+        'layouts/app.json.erb' => '{"data":<%= yield %>}' },
+      layout: 'layouts/app'
+    )
+
+    assert_equal({ 'data' => { 'a' => 1 } }, JSON.parse(body))
+  end
+
+  test "an erb layout can yield the template as a string when streaming" do
+    body = render_with_files(
+      { 'test.json.streamer' => 'json.object! { json.a 1 }',
+        'layouts/app.json.erb' => '{"data":<%= yield %>}' },
+      layout: 'layouts/app', streaming: true
+    )
+
+    assert_equal({ 'data' => { 'a' => 1 } }, JSON.parse(body))
+  end
+
+  # The layout from issue #50: parse what the template rendered and re-emit it
+  # in a JSend envelope, lifting pagination to the root.
+  test "an erb layout can parse and rewrap the yielded template" do
+    body = render_with_files(
+      { 'test.json.streamer' => 'json.object! { json.a 1; json.pagination { json.object! { json.page 2 } } }',
+        'layouts/app.json.erb' => <<~ERB },
+          <%
+            data = JSON.parse(yield)
+            result = { pagination: data.delete('pagination'), status: 'success', data: data }
+          %><%= raw(result.to_json) %>
+        ERB
+      layout: 'layouts/app'
+    )
+
+    assert_equal(
+      { 'pagination' => { 'page' => 2 }, 'status' => 'success', 'data' => { 'a' => 1 } },
+      JSON.parse(body)
+    )
+  end
+
   test "a layout that exists in no format still raises" do
     assert_raises(ActionView::MissingTemplate) do
       render_with_files(

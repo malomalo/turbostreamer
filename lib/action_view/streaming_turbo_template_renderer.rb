@@ -16,6 +16,10 @@ module ActionView::StreamingTurboTemplateRenderer
     layout = layout_name && find_layout(layout_name, locals.keys, [formats.first])
     log_skipped_layout(layout_name) if layout_name && layout.nil?
 
+    # A layout in another handler (a .json.erb, say) wants the template as a
+    # string for its `yield`, which is what ActionView's streaming gives it.
+    return super if layout && !streamer_template?(layout)
+
     ActionView::StreamingTemplateRenderer::Body.new do |buffer|
       delayed_render_json(buffer, template, layout, view, locals)
     end
