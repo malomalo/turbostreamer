@@ -278,12 +278,13 @@ Two differences worth knowing:
   there is nothing to suspend. A JSON document's shape is positional, so one
   yield in one place is generally what you want.
 
-#### Using an ERB layout instead
+#### Using a layout in another template language
 
-A `.json.erb` layout works too. It renders the ActionView way: the template is
-rendered first, and `yield` returns its JSON as a string. That is useful when
-the layout needs to rewrite the document rather than just wrap it, such as
-moving a key to the root:
+A layout in any other template language — `.json.erb`, or Haml, Slim and so on
+— works too. TurboStreamer leaves it to ActionView, which renders the template
+first and gives the layout its JSON as a string through `yield`. That is useful
+when the layout needs to rewrite the document rather than just wrap it, such as
+moving a key to the root. In ERB:
 
 ```erb
 <%# app/views/layouts/application.json.erb %>
@@ -295,7 +296,7 @@ moving a key to the root:
 
 The cost is that the whole template is built as a string before the layout
 sees it, and with `stream: true` nothing is sent until it is done. The `json`
-builder is not available in an ERB layout, so `json.yield!` cannot be used
+builder is not available in these layouts, so `json.yield!` cannot be used
 there. To stream with a layout, use a `.json.streamer` layout.
 
 #### Layouts in API-only apps
