@@ -1,7 +1,7 @@
 # Changelog
 
-Unreleased
-----------
+2.0.2
+-----
 
 * Fixed a layout in another template language (a `.json.erb` layout, say)
   around a `.json.streamer` template. Since 2.0.0 its `yield` raised
