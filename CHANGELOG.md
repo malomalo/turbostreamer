@@ -1,5 +1,14 @@
 # Changelog
 
+Unreleased
+----------
+
+* Fixed a layout in another template language (a `.json.erb` layout, say)
+  around a `.json.streamer` template. Since 2.0.0 its `yield` raised
+  `LocalJumpError` and its output was dropped; it is rendered by ActionView
+  again, so `yield` returns the template's JSON as a string, as in 1.x.
+  [#50](https://github.com/malomalo/turbostreamer/issues/50)
+
 2.0.1
 -----
 

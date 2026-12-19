@@ -25,6 +25,10 @@ module ActionView::TurboTemplateRenderer
         return super
       end
 
+      # Any other layout (a .json.erb, say) concatenates text, so ActionView's
+      # own order suits it: its `yield` gets the template's JSON as a string.
+      return super unless streamer_template?(layout)
+
       body = ActiveSupport::Notifications.instrument(
         "render_layout.action_view",
         identifier: layout.identifier
